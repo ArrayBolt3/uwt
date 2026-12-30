@@ -26,6 +26,9 @@ fi
 # shellcheck source=../../../../kicksecure/helper-scripts/usr/libexec/helper-scripts/strings.bsh
 source "${HELPER_SCRIPTS_PATH:-}"/usr/libexec/helper-scripts/strings.bsh
 
+# shellcheck source=../../../../kicksecure/helper-scripts/usr/libexec/helper-scripts/has.bsh
+source "${HELPER_SCRIPTS_PATH:-}"/usr/libexec/helper-scripts/has.bsh
+
 ## Split into a function so tests can override it.
 run_tor_wait_direct() {
   /usr/libexec/helper-scripts/try-wait-for-tor-service-running
@@ -34,7 +37,7 @@ run_tor_wait_direct() {
 wait_for_tor_service() {
   if [ "$(id -u)" = 0 ]; then
     run_tor_wait_direct
-  elif type -P leaprun >/dev/null \
+  elif has leaprun >/dev/null \
     && leaprun --check try-wait-for-tor-service-running >/dev/null 2>&1; then
     leaprun try-wait-for-tor-service-running
   else
