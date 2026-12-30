@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/bash -e
 
 ## Copyright (C) 2012 - 2025 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
 ## See the file COPYING for copying conditions.
@@ -32,6 +32,7 @@ source "${HELPER_SCRIPTS_PATH:-}"/usr/libexec/helper-scripts/strings.bsh
 # shellcheck source=../../../../kicksecure/helper-scripts/usr/libexec/helper-scripts/manage_lc_all_c.bsh
 source "${HELPER_SCRIPTS_PATH:-}"/usr/libexec/helper-scripts/manage_lc_all_c.bsh
 
+## style-ok: allow-exec -- transparent wrapper.
 exec_uwtwrapper() {
   disable_lc_all_c
   exec /usr/libexec/uwt/uwtwrapper "$@"
@@ -64,7 +65,7 @@ main() {
 
   [[ -v UWT_DEV_PASSTHROUGH ]] || UWT_DEV_PASSTHROUGH=""
 
-  if [ "$UWT_DEV_PASSTHROUGH" = 1 ]; then
+  if [ "${UWT_DEV_PASSTHROUGH}" = 1 ]; then
     ## UWT_DEV_PASSTHROUGH=1 is already set. Obey it.
     ## For example, this is useful to prevent 'qubes-whonix-torified-updates-proxy-check.service'
     ## from picking up output by this script such as the following.
@@ -77,7 +78,7 @@ main() {
   export UWT_DEV_PASSTHROUGH=1
 
   curl_args=( "$@" )
-  curl_binary="$(command -v curl.anondist-orig)" || curl_binary=""
+  curl_binary="$(type -P curl.anondist-orig)" || curl_binary=""
   disable_stream_isolation='false'
   found_ipv6_arg='false'
 

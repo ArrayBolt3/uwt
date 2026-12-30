@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/bash -e
 
 ## Copyright (C) 2012 - 2025 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
 ## See the file COPYING for copying conditions.
@@ -43,8 +43,6 @@ main() {
 
   enable_lc_all_c
 
-## ALIGN COMMENT POIUPOIUOPIU
-## ALIGN COMMENT POIUPOIUOPIU
   export TOR_CONTROL_HOST="127.0.0.1"
   export TOR_CONTROL_PORT="9151"
 

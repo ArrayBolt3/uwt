@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/bash -e
 
 ## Copyright (C) 2012 - 2025 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
 ## See the file COPYING for copying conditions.
@@ -34,7 +34,7 @@ run_tor_wait_direct() {
 wait_for_tor_service() {
   if [ "$(id -u)" = 0 ]; then
     run_tor_wait_direct
-  elif command -v leaprun >/dev/null \
+  elif type -P leaprun >/dev/null \
     && leaprun --check try-wait-for-tor-service-running >/dev/null 2>&1; then
     leaprun try-wait-for-tor-service-running
   else
@@ -42,6 +42,7 @@ wait_for_tor_service() {
   fi
 }
 
+## style-ok: allow-exec -- transparent wrapper.
 exec_uwtwrapper() {
   if [ -n "${uwt_caller_lc_all:-}" ]; then
     export LC_ALL="${uwt_caller_lc_all}"
@@ -81,7 +82,7 @@ main() {
 
   [[ -v UWT_DEV_PASSTHROUGH ]] || UWT_DEV_PASSTHROUGH=""
 
-  if [ "$UWT_DEV_PASSTHROUGH" = 1 ]; then
+  if [ "${UWT_DEV_PASSTHROUGH}" = 1 ]; then
     ## UWT_DEV_PASSTHROUGH=1 is already set. Obey it.
     ## For example, this is useful to prevent 'qubes-whonix-torified-updates-proxy-check.service'
     ## from picking up output by this script such as the following.
@@ -97,7 +98,7 @@ main() {
   wait_for_tor_service
 
   dnf_args=( "$@" )
-  curl_binary="$(command -v curl.anondist-orig)" || curl_binary=""
+  curl_binary="$(type -P curl.anondist-orig)" || curl_binary=""
   disable_stream_isolation='false'
 
   for dnf_arg in "${dnf_args[@]}"; do

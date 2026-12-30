@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/bash -e
 
 ## Copyright (C) 2012 - 2025 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
 ## See the file COPYING for copying conditions.
@@ -202,6 +202,8 @@ variables() {
    ## https://forums.whonix.org/t/disable-torsocks-warning-spam/19084
    export TORSOCKS_LOG_LEVEL
 
+   ## set via default_if_empty (indirect assignment shellcheck cannot track)
+   # shellcheck disable=SC2154
    if [ "${UWT_DEV_PASSTHROUGH}" = "1" ]; then
       torsocks_bin=""
    fi
@@ -382,6 +384,8 @@ main() {
    default_if_empty TORSOCKS_LOG_LEVEL "1"
    default_if_empty UWT_DEV_PASSTHROUGH ""
 
+   ## set via default_if_empty (indirect assignment shellcheck cannot track)
+   # shellcheck disable=SC2154
    if [ ! "${uwtwrapper_verbose}" = "" ]; then
       if [ "${uwtwrapper_verbose}" -ge 1 ]; then
          set -x
@@ -407,7 +411,9 @@ main() {
       ## https://forums.whonix.org/t/find-way-to-have-tor-ephermal-hidden-service-using-applications-in-whonix-workstation-bind-on-all-interfaces/18846
       [ -n "${bindp_so}" ] || bindp_so="/usr/lib/libindp.so"
       [ -n "${bindp_interface}" ] || bindp_interface="eth0"
-      ## TODO: IPv6
+      ## REMINDER: IPv4 only. IPv6 support needs bindp (libindp.so) to gain
+      ## AF_INET6 handling first -- it hardcodes AF_INET and ignores non-AF_INET
+      ## sockets, so an IPv6 BIND_ADDR here would have no effect.
       [ -n "${BIND_ADDR}" ] || BIND_ADDR="$(/sbin/ifconfig "${bindp_interface}" | grep -oP 'inet \K\S+')" || true
       [ -n "${BIND_ADDR}" ] || BIND_ADDR="127.0.0.1"
       LD_PRELOAD+=" ${bindp_so}"
@@ -416,7 +422,8 @@ main() {
       export LD_PRELOAD
       disable_lc_all_c
       ## uwtexec_bin may carry a wrapper plus its own arguments.
-      # shellcheck disable=SC2086
+      ## uwtexec_bin set via default_if_empty (indirect; shellcheck cannot track).
+      # shellcheck disable=SC2086,SC2154
       exec ${uwtexec_bin} "$@"
    fi
 
